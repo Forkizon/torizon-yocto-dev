@@ -62,6 +62,7 @@ RUN pipx install xonsh && \
     pipx inject xonsh python-lsp-server && \
     pipx inject xonsh pylsp-rope && \
     pipx inject xonsh torizon-templates-utils && \
+    pipx inject xonsh questionary && \
     # set permissions for all
     chmod -R 777 /root && \
     # set it for all users
