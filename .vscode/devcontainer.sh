@@ -84,8 +84,13 @@ if ! container_running; then
         docker start "${CONTAINER_NAME}" >/dev/null
     else
         echo ">> Creating container ${CONTAINER_NAME}"
+        # Like VS Code (overrideCommand), bypass the crops image entrypoint:
+        # it uses setpriv --init-groups, which needs root, and we run as
+        # usersetup. --init reaps zombies and handles signals for PID 1.
         docker run -d \
             --name "${CONTAINER_NAME}" \
+            --init \
+            --entrypoint sleep \
             --hostname "${WORKSPACE_NAME}" \
             --network=host \
             --privileged \
@@ -102,12 +107,19 @@ if ! container_running; then
             -v /dev:/dev \
             -w "${CONTAINER_WORKDIR}" \
             "${IMAGE_NAME}" \
-            sleep infinity >/dev/null
+            infinity >/dev/null
 
         # onCreateCommand
         docker exec -u "${CONTAINER_USER}" "${CONTAINER_NAME}" bash -c \
             '[ -d /torizon/manifest/.git ] || git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git /torizon/manifest'
     fi
+fi
+
+if ! container_running; then
+    echo ">> Container ${CONTAINER_NAME} is not running. Last logs:" >&2
+    docker logs --tail 20 "${CONTAINER_NAME}" >&2 || true
+    echo ">> Try: $0 --rebuild" >&2
+    exit 1
 fi
 
 TTY_FLAGS=(-i)
