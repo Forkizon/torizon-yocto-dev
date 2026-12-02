@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../torizon/manifest"
+		}
+	],
+	"settings": {
+		"window.title": "torizon-yocto-dev",
+		"workbench.sideBar.location": "left"
+	}
+}

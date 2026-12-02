@@ -16,7 +16,8 @@
                 "microhobby.vscode-android-repo",
                 "joaompinto.vscode-graphviz",
                 "mads-hartmann.bash-ide-vscode",
-                "eamodio.gitlens"
+                "eamodio.gitlens",
+                "anthropic.claude-code"
             ]
         }
     },
@@ -41,10 +42,10 @@
     ],
     "remoteUser": "usersetup",
     "initializeCommand": "mkdir -p ${localWorkspaceFolder}/../workdir",
-    "onCreateCommand": "CMD='bitbake --help' /usr/bin/startup-tdx.sh",
+    "onCreateCommand": "[ -d /torizon/manifest/.git ] || git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git /torizon/manifest",
     "mounts": [
         "source=${localWorkspaceFolder}/../workdir,target=/workdir,type=bind",
-        "source=${localWorkspaceFolder}/..,target=/forkizon,type=bind",
+        "source=${localWorkspaceFolder}/..,target=/torizon,type=bind",
         "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind",
         "source=/dev,target=/dev,type=bind"
     ]
