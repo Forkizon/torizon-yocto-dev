@@ -1,4 +1,4 @@
-FROM torizon/crops:scarthgap-7.x.y
+FROM torizon/crops:wrynose-8.x.y
 
 USER root
 
@@ -68,8 +68,17 @@ RUN pipx install xonsh && \
     # set it for all users
     ln -s /root/.local/bin/xonsh /usr/local/bin/xonsh
 
+# the wrynose crops image no longer ships a "usersetup" user, so create it here
+# USER_UID/USER_GID should match the host user that owns the workspace
+# DOCKER_GID should match the group of the host /var/run/docker.sock
+ARG USER_UID=1000
+ARG USER_GID=1000
+ARG DOCKER_GID=996
+RUN groupadd --non-unique --gid ${USER_GID} usersetup && \
+    useradd --non-unique --uid ${USER_UID} --gid ${USER_GID} -m -s /bin/bash usersetup
+
 # this works on debian
-RUN groupadd -f docker && groupmod --non-unique --gid 998 docker && adduser usersetup docker
+RUN groupadd -f docker && groupmod --non-unique --gid ${DOCKER_GID} docker && usermod -aG docker usersetup
 
 COPY profile.sh /usr/bin/bitbakes.sh
 COPY profile.sh /usr/bin/startup-tdx.sh
@@ -84,8 +93,8 @@ RUN usermod -s /usr/local/bin/xonsh usersetup
 USER usersetup
 
 # configure a dummy git user
-RUN git config --global user.email "build@forkizon" && \
-    git config --global user.name "Forkizon" && \
+RUN git config --global user.email "build@gaia" && \
+    git config --global user.name "Torizon" && \
     git config --global color.ui true
 
 CMD ["/bin/bash"]
