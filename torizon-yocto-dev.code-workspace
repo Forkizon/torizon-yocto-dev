@@ -5,10 +5,38 @@
 		},
 		{
 			"path": "../../torizon/manifest"
+		},
+		{
+			"path": "/workdir/layers"
 		}
 	],
 	"settings": {
 		"window.title": "torizon-yocto-dev",
-		"workbench.sideBar.location": "left"
+		"workbench.sideBar.location": "left",
+		"python.autoComplete.extraPaths": [
+			"${workspaceFolder}/sources/poky/bitbake/lib",
+			"${workspaceFolder}/sources/poky/meta/lib"
+		],
+		"python.analysis.extraPaths": [
+			"${workspaceFolder}/sources/poky/bitbake/lib",
+			"${workspaceFolder}/sources/poky/meta/lib"
+		],
+		"files.associations": {
+			"Dockerfile*": "dockerfile",
+			"Dockerfile.sdk*": "dockerfile",
+			"Containerfile*": "dockerfile",
+			"docker-compose*": "yaml",
+			"*.scr": "shellscript",
+			"*defconfig*": "kconfig",
+			"*.build": "powershell",
+			"*.run": "powershell",
+			"*COMMIT_EDITMSG*": "git-commit",
+			".wslconfig": "ini",
+			"*.defs": "makefile",
+			"*.ld": "linkerscript",
+			".env*": "dotenv",
+			"*.conf": "bitbake",
+			"*.inc": "bitbake"
+		}
 	}
 }

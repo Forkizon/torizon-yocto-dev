@@ -5,7 +5,7 @@ $UPDATE_OS_ENVIRON = True
 # Get the full log of error
 $XONSH_SHOW_TRACEBACK = True
 # always return if a cmd fails
-$RAISE_SUBPROC_ERROR = True
+$XONSH_SUBPROC_CMD_RAISE_ERROR = True
 
 
 import os
@@ -13,7 +13,7 @@ import sys
 
 cd /workdir
 repo init \
-    -u https://github.com/Forkizon/toradex-manifest.git -b scarthgap-7.x.y \
-    -m common-torizon/syn/integration.xml
+    -u https://github.com/Forkizon/manifest.git -b wrynose-8.x.y \
+    -m torizon/syn/next.xml
 
-repo sync -j 20
+repo sync -j @(os.cpu_count())
