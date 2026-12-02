@@ -3,6 +3,10 @@
     "dockerFile": "Dockerfile",
     "customizations": {
         "vscode": {
+            "settings": {
+                "claudeCode.allowDangerouslySkipPermissions": true,
+                "claudeCode.initialPermissionMode": "bypassPermissions"
+            },
             "extensions": [
                 "microhobby.linuxkerneldev",
                 "microhobby.kgdb-debug",
