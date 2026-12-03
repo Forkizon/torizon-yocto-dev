@@ -1,0 +1,64 @@
+{
+    "tdx": {
+        "description": "Toradex (torizon/default.xml, scarthgap)",
+        "url": "https://github.com/Forkizon/toradex-manifest.git",
+        "branch": "scarthgap-7.x.y",
+        "manifest": "torizon/default.xml",
+        "clean_layers": true,
+        "distro": "torizon",
+        "machines": [
+            "verdin-imx8mm",
+            "verdin-imx8mp",
+            "verdin-am62",
+            "apalis-imx8",
+            "colibri-imx8x"
+        ]
+    },
+    "tdx-nxt": {
+        "description": "Toradex next (torizon/integration.xml, walnascar)",
+        "url": "https://github.com/Forkizon/toradex-manifest.git",
+        "branch": "walnascar",
+        "manifest": "torizon/integration.xml",
+        "clean_layers": true,
+        "distro": "torizon",
+        "machines": [
+            "verdin-imx8mm",
+            "verdin-imx8mp",
+            "verdin-am62",
+            "apalis-imx8",
+            "colibri-imx8x"
+        ]
+    },
+    "ti": {
+        "description": "TI (common-torizon/ti/integration.xml, scarthgap)",
+        "url": "https://github.com/Forkizon/toradex-manifest.git",
+        "branch": "scarthgap-7.x.y",
+        "manifest": "common-torizon/ti/integration.xml",
+        "clean_layers": true,
+        "distro": "common-torizon",
+        "machines": []
+    },
+    "syn": {
+        "description": "Synaptics (torizon/syn/next.xml, wrynose)",
+        "url": "https://github.com/Forkizon/manifest.git",
+        "branch": "wrynose-8.x.y",
+        "manifest": "torizon/syn/next.xml",
+        "clean_layers": false,
+        "distro": "common-torizon",
+        "machines": [
+            "luna-sl1680",
+            "sl1680"
+        ]
+    },
+    "x86": {
+        "description": "x86 (common-torizon/x86/default.xml, scarthgap)",
+        "url": "https://github.com/Forkizon/toradex-manifest.git",
+        "branch": "scarthgap-7.x.y",
+        "manifest": "common-torizon/x86/default.xml",
+        "clean_layers": true,
+        "distro": "common-torizon",
+        "machines": [
+            "intel-corei7-64"
+        ]
+    }
+}
