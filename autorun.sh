@@ -61,7 +61,12 @@ docker build \
 
 # --- run ---------------------------------------------------------------
 echo "Starting container 'torizon-dev' interactively..."
+# Bypass the crops image entrypoint (like devcontainer.sh / VS Code overrideCommand):
+# it runs `setpriv --init-groups`, which needs root, but the image runs as
+# usersetup (already matching the host UID/GID). --init handles PID 1 duties.
 docker run -it --name torizon-dev \
+    --init \
+    --entrypoint "" \
     --network=host --privileged \
     -v "$SCRIPT_DIR/../workdir":/workdir \
     -v "$SCRIPT_DIR/..":/torizon \
@@ -73,4 +78,4 @@ docker run -it --name torizon-dev \
     -e DISTRO=torizon \
     -e IMAGE=torizon-core-common-docker-dev \
     -w /torizon/torizon-yocto-dev \
-    torizon-yocto-dev
+    torizon-yocto-dev /usr/local/bin/xonsh
