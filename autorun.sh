@@ -26,12 +26,24 @@ echo "docker daemon reachable."
 
 # --- host layout ---------------------------------------------------------------
 # Same as `initializeCommand` / `onCreateCommand` in devcontainer.json.
-mkdir -p "$SCRIPT_DIR/../workdir"
+# ../ workdir and ../ manifest live next to this repo; parent dir may be
+# root-owned, so use sudo to create them and chown back to current UID/GID so
+# the container (usersetup) can write.
+sudo mkdir -p "$SCRIPT_DIR/../workdir" || {
+    echo "Cannot create ../ workdir without sudo. Rerun ./autorun.sh with sudo." >&2
+    exit 1
+}
+sudo chown "$(id -u):$(id -g)" "$SCRIPT_DIR/../workdir"
 
 if [ -d "$SCRIPT_DIR/../manifest/.git" ]; then
     echo "manifest/ already present, skipping clone."
 else
-    git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git "$SCRIPT_DIR/../manifest"
+    sudo mkdir -p "$SCRIPT_DIR/../manifest"
+    sudo git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git "$SCRIPT_DIR/../manifest" || {
+        echo "git clone failed; create ../ manifest manually." >&2
+        exit 1
+    }
+    sudo chown -R "$(id -u):$(id -g)" "$SCRIPT_DIR/../manifest"
 fi
 
 # --- build args ---------------------------------------------------------------

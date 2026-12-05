@@ -80,8 +80,8 @@ RUN groupadd --non-unique --gid ${USER_GID} usersetup && \
 # this works on debian
 RUN groupadd -f docker && groupmod --non-unique --gid ${DOCKER_GID} docker && usermod -aG docker usersetup
 
-COPY profile.sh /usr/bin/bitbakes.sh
-COPY profile.sh /usr/bin/startup-tdx.sh
+COPY .devcontainer/profile.sh /usr/bin/bitbakes.sh
+COPY .devcontainer/profile.sh /usr/bin/startup-tdx.sh
 
 ## ⚠️⚠️ WARNING: This is a security risk ⚠️⚠️
 ## This is only for development purposes and should never be used in production!
