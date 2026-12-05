@@ -60,11 +60,36 @@ docker build \
     -t torizon-yocto-dev "$SCRIPT_DIR"
 
 # --- run ---------------------------------------------------------------
-echo "Starting container 'torizon-dev' interactively..."
+CONTAINER_NAME=torizon-dev
+CONTAINER_SHELL=/usr/local/bin/xonsh
+CONTAINER_WORKDIR=/torizon/torizon-yocto-dev
+
+# Reuse an existing container instead of failing on the name conflict.
+if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+    # Containers created before the entrypoint override still carry the crops
+    # entrypoint (setpriv --init-groups) and cannot start as usersetup.
+    if [ "$(docker container inspect -f '{{json .Config.Entrypoint}}' "$CONTAINER_NAME")" != "null" ]; then
+        echo "WARNING: container '$CONTAINER_NAME' exists but was created with the crops image" >&2
+        echo "entrypoint, which fails with 'setpriv: initgroups failed'. It cannot be reused." >&2
+        echo "Remove it and rerun this script:  docker rm $CONTAINER_NAME" >&2
+        exit 1
+    fi
+
+    if [ "$(docker container inspect -f '{{.State.Running}}' "$CONTAINER_NAME")" = "true" ]; then
+        echo "WARNING: container '$CONTAINER_NAME' is already running; opening a new shell in it."
+        exec docker exec -it -w "$CONTAINER_WORKDIR" "$CONTAINER_NAME" "$CONTAINER_SHELL"
+    fi
+
+    echo "WARNING: container '$CONTAINER_NAME' already exists (stopped); starting and attaching to it."
+    echo "Note: it keeps the settings it was created with; 'docker rm $CONTAINER_NAME' to recreate."
+    exec docker start -ai "$CONTAINER_NAME"
+fi
+
+echo "Starting container '$CONTAINER_NAME' interactively..."
 # Bypass the crops image entrypoint (like devcontainer.sh / VS Code overrideCommand):
 # it runs `setpriv --init-groups`, which needs root, but the image runs as
 # usersetup (already matching the host UID/GID). --init handles PID 1 duties.
-docker run -it --name torizon-dev \
+docker run -it --name "$CONTAINER_NAME" \
     --init \
     --entrypoint "" \
     --network=host --privileged \
@@ -77,5 +102,5 @@ docker run -it --name torizon-dev \
     -e MACHINE=raspberrypi4-64 \
     -e DISTRO=torizon \
     -e IMAGE=torizon-core-common-docker-dev \
-    -w /torizon/torizon-yocto-dev \
-    torizon-yocto-dev /usr/local/bin/xonsh
+    -w "$CONTAINER_WORKDIR" \
+    torizon-yocto-dev "$CONTAINER_SHELL"
