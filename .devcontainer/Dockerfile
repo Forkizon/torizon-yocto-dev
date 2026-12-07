@@ -66,7 +66,21 @@ RUN pipx install xonsh && \
     # set permissions for all
     chmod -R 777 /root && \
     # set it for all users
-    ln -s /root/.local/bin/xonsh /usr/local/bin/xonsh
+    ln -s /root/.local/bin/xonsh /usr/local/bin/xonsh && \
+    # register it as a valid login shell
+    echo /usr/local/bin/xonsh >> /etc/shells
+
+# install kochlos (AI shell harness) and use xonsh as the shell it drives
+# https://github.com/gaiaBuildSystem/kochlos-release
+# TARGETARCH (amd64, arm64, riscv64) matches the release asset names
+ARG TARGETARCH
+RUN curl -fsSL -o /usr/local/bin/kochlos \
+        https://github.com/gaiaBuildSystem/kochlos-release/releases/latest/download/kochlos.${TARGETARCH:-amd64} && \
+    chmod 755 /usr/local/bin/kochlos && \
+    /usr/local/bin/kochlos --version && \
+    echo /usr/local/bin/kochlos >> /etc/shells
+
+ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
 
 # the wrynose crops image no longer ships a "usersetup" user, so create it here
 # USER_UID/USER_GID should match the host user that owns the workspace
@@ -75,7 +89,7 @@ ARG USER_UID=1000
 ARG USER_GID=1000
 ARG DOCKER_GID=996
 RUN groupadd --non-unique --gid ${USER_GID} usersetup && \
-    useradd --non-unique --uid ${USER_UID} --gid ${USER_GID} -m -s /bin/bash usersetup
+    useradd --non-unique --uid ${USER_UID} --gid ${USER_GID} -m -s /usr/local/bin/kochlos usersetup
 
 # this works on debian
 RUN groupadd -f docker && groupmod --non-unique --gid ${DOCKER_GID} docker && usermod -aG docker usersetup
@@ -87,9 +101,6 @@ COPY .devcontainer/profile.sh /usr/bin/startup-tdx.sh
 ## This is only for development purposes and should never be used in production!
 RUN echo "usersetup ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
-# set the default shell to xonsh
-RUN usermod -s /usr/local/bin/xonsh usersetup
-
 USER usersetup
 
 # configure a dummy git user
@@ -97,4 +108,4 @@ RUN git config --global user.email "build@gaia" && \
     git config --global user.name "Torizon" && \
     git config --global color.ui true
 
-CMD ["/bin/bash"]
+CMD ["/usr/local/bin/kochlos", "--login"]

@@ -1,11 +1,21 @@
 {
     "name": "crops-devcontainer",
-    "dockerFile": "Dockerfile",
     "customizations": {
         "vscode": {
             "settings": {
                 "claudeCode.allowDangerouslySkipPermissions": true,
-                "claudeCode.initialPermissionMode": "bypassPermissions"
+                "claudeCode.initialPermissionMode": "bypassPermissions",
+                "terminal.integrated.defaultProfile.linux": "kochlos",
+                "terminal.integrated.profiles.linux": {
+                    "kochlos": {
+                        "path": "/usr/local/bin/kochlos",
+                        "args": ["--login"]
+                    },
+                    "xonsh": {
+                        "path": "/usr/local/bin/xonsh",
+                        "args": ["--login"]
+                    }
+                }
             },
             "extensions": [
                 "microhobby.linuxkerneldev",
@@ -26,6 +36,8 @@
         }
     },
     "build": {
+        "dockerfile": "Dockerfile",
+        "context": "..",
         "args": {
             "BUILDKIT_INLINE_CACHE": "0"
         }

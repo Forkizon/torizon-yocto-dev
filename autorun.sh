@@ -61,7 +61,7 @@ docker build \
 
 # --- run ---------------------------------------------------------------
 CONTAINER_NAME=torizon-dev
-CONTAINER_SHELL=/usr/local/bin/xonsh
+CONTAINER_SHELL=/usr/local/bin/kochlos
 CONTAINER_WORKDIR=/torizon/torizon-yocto-dev
 
 # Reuse an existing container instead of failing on the name conflict.
@@ -77,7 +77,7 @@ if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
 
     if [ "$(docker container inspect -f '{{.State.Running}}' "$CONTAINER_NAME")" = "true" ]; then
         echo "WARNING: container '$CONTAINER_NAME' is already running; opening a new shell in it."
-        exec docker exec -it -w "$CONTAINER_WORKDIR" "$CONTAINER_NAME" "$CONTAINER_SHELL"
+        exec docker exec -it -w "$CONTAINER_WORKDIR" "$CONTAINER_NAME" "$CONTAINER_SHELL" --login
     fi
 
     echo "WARNING: container '$CONTAINER_NAME' already exists (stopped); starting and attaching to it."
@@ -103,4 +103,4 @@ docker run -it --name "$CONTAINER_NAME" \
     -e DISTRO=torizon \
     -e IMAGE=torizon-core-common-docker-dev \
     -w "$CONTAINER_WORKDIR" \
-    torizon-yocto-dev "$CONTAINER_SHELL"
+    torizon-yocto-dev "$CONTAINER_SHELL" --login
