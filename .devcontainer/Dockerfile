@@ -93,6 +93,9 @@ RUN curl -fsSL -o /usr/local/bin/local-search-mcp \
     /usr/local/bin/local-search-mcp -version
 COPY --chmod=755 .devcontainer/local-search-mcp-repo /usr/local/bin/local-search-mcp-repo
 # register it as a system MCP server of kochlos, for every user
+# (create the folder first: COPY --chmod would give it the file's 644 mode,
+# which leaves it unreadable for the users)
+RUN install -d -m 755 /usr/share/kochlos
 COPY --chmod=644 .devcontainer/kochlos-mcp.json /usr/share/kochlos/mcp.json
 
 # the wrynose crops image no longer ships a "usersetup" user, so create it here
