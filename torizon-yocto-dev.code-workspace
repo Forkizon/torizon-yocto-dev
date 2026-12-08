@@ -1,13 +1,16 @@
 {
 	"folders": [
 		{
+			"name": "torizon-yocto-dev",
 			"path": "."
 		},
 		{
+			"name": "manifest",
 			"path": "../../torizon/manifest"
 		},
 		{
-			"path": "/workdir/layers"
+			"name": "layers",
+			"path": "../../workdir/layers"
 		}
 	],
 	"settings": {

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+#
+# Start local-search-mcp (https://github.com/gaiaBuildSystem/local-search-mcp)
+# with a config generated from the current `repo sync` checkout.
+#
+# local-search-mcp reads its config only at startup, so the repository list
+# is rebuilt on every start: after ./init.xsh syncs another target, the next
+# MCP session sees the new projects without any manual step.
+#
+# Indexed:
+#   - every project listed in $REPO_WORKDIR/.repo/project.list (the paths
+#     `repo sync` checked out, e.g. layers/meta-torizon)
+#   - every git repository directly under $LOCAL_SEARCH_ROOTS (this repo,
+#     manifest, toradex-manifest, ...)
+#
+# Environment:
+#   REPO_WORKDIR                 repo checkout to scan (default: /workdir)
+#   LOCAL_SEARCH_ROOTS           ':'-separated dirs whose git subfolders are
+#                                indexed (default: /torizon)
+#   LOCAL_SEARCH_GENERATED_CONFIG  where to write the config
+#                                (default: ~/.cache/local-search-mcp/config.json)
+#
+# Arguments are passed on to local-search-mcp, e.g. `-check` or `-http ADDR`.
+# stdout is the MCP stdio channel: only local-search-mcp may write to it.
+
+import json
+import os
+import sys
+
+BINARY = "/usr/local/bin/local-search-mcp"
+
+
+def log(msg):
+    print(f"local-search-mcp-repo: {msg}", file=sys.stderr)
+
+
+def repo_projects(workdir):
+    """Paths of the projects checked out by `repo sync`, relative to workdir."""
+    listing = os.path.join(workdir, ".repo", "project.list")
+    try:
+        with open(listing) as f:
+            return [line.strip() for line in f if line.strip()]
+    except OSError:
+        log(f"{listing} not found, no repo projects indexed (run ./init.xsh)")
+        return []
+
+
+def target_name(workdir):
+    try:
+        with open(os.path.join(workdir, ".torizon-target")) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def build_config(workdir, roots):
+    repositories = []
+    names = set()
+    target = target_name(workdir)
+    desc = "repo sync project" + (f" (target {target})" if target else "")
+
+    for rel in repo_projects(workdir):
+        path = os.path.join(workdir, rel)
+        if not os.path.isdir(path):
+            continue
+        # short names (meta-torizon) when unique, the full path otherwise
+        name = os.path.basename(rel)
+        if name in names:
+            name = rel.replace("/", "-")
+        names.add(name)
+        repositories.append({
+            "name": name,
+            "path": path,
+            "description": f"{desc}: {rel}",
+        })
+
+    return {
+        "repositories": repositories,
+        "roots": [
+            {
+                "path": root,
+                "git_only": True,
+                "description": f"git repository under {root}",
+            }
+            for root in roots if os.path.isdir(root)
+        ],
+    }
+
+
+def main():
+    workdir = os.environ.get("REPO_WORKDIR", "/workdir")
+    roots = [r for r in os.environ.get("LOCAL_SEARCH_ROOTS", "/torizon").split(":") if r]
+    config_path = os.environ.get(
+        "LOCAL_SEARCH_GENERATED_CONFIG",
+        os.path.expanduser("~/.cache/local-search-mcp/config.json"),
+    )
+
+    config = build_config(workdir, roots)
+    os.makedirs(os.path.dirname(config_path), exist_ok=True)
+    tmp = config_path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(config, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, config_path)
+    log(f"{len(config['repositories'])} repo projects from {workdir}, "
+        f"roots {', '.join(r['path'] for r in config['roots']) or 'none'} -> {config_path}")
+
+    os.execv(BINARY, [BINARY, "-config", config_path] + sys.argv[1:])
+
+
+if __name__ == "__main__":
+    main()

@@ -47,6 +47,7 @@ RUN apt-get -q -y update && \
     python3-build \
     python3-setuptools \
     pipx \
+    ripgrep \
     twine && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
@@ -81,6 +82,18 @@ RUN curl -fsSL -o /usr/local/bin/kochlos \
     echo /usr/local/bin/kochlos >> /etc/shells
 
 ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
+
+# install local-search-mcp (read-only code search MCP server over the local repos)
+# https://github.com/gaiaBuildSystem/local-search-mcp
+# plus the wrapper that indexes the repo sync projects of /workdir and the git
+# repos of /torizon
+RUN curl -fsSL -o /usr/local/bin/local-search-mcp \
+        https://github.com/gaiaBuildSystem/local-search-mcp/releases/latest/download/local-search-mcp-linux-${TARGETARCH:-amd64} && \
+    chmod 755 /usr/local/bin/local-search-mcp && \
+    /usr/local/bin/local-search-mcp -version
+COPY --chmod=755 .devcontainer/local-search-mcp-repo /usr/local/bin/local-search-mcp-repo
+# register it as a system MCP server of kochlos, for every user
+COPY --chmod=644 .devcontainer/kochlos-mcp.json /usr/share/kochlos/mcp.json
 
 # the wrynose crops image no longer ships a "usersetup" user, so create it here
 # USER_UID/USER_GID should match the host user that owns the workspace

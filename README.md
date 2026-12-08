@@ -60,6 +60,16 @@ Defined in [.devcontainer/Dockerfile](.devcontainer/Dockerfile) and
   `repo`, and Claude Code.
 - Default env: `MACHINE=raspberrypi4-64`, `DISTRO=torizon`,
   `IMAGE=torizon-core-common-docker-dev`, with the NXP/Toradex EULAs accepted.
+- [local-search-mcp](https://github.com/gaiaBuildSystem/local-search-mcp), a
+  read-only code and git-history search MCP server, registered for Claude Code
+  in [.mcp.json](.mcp.json) and installed from its latest GitHub release. Its
+  wrapper,
+  [local-search-mcp-repo](.devcontainer/local-search-mcp-repo), builds the
+  repository list on every start from `/workdir/.repo/project.list` (all the
+  projects `repo sync` checked out) and the git repos under `/torizon`. After
+  `./init.xsh` syncs another target, restart the MCP server (or start a new
+  Claude session) to index the new projects. To see what it found, run
+  `local-search-mcp-repo -check`.
 
 ## Usage
 
