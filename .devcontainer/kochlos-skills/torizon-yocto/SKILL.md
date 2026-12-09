@@ -100,6 +100,9 @@ If `build.xsh` says no target is initialized, run `init.xsh` first.
 | `/workdir/build-<MACHINE>/deploy/images/<MACHINE>/` | built images (not under `tmp/`; NXP `imx` vendor machines use `${BSPDIR}/deploy`; check with `build.xsh -m <MACHINE> bitbake-getvar --value DEPLOY_DIR_IMAGE`) |
 | `<WORKDIR of a recipe>/temp/log.do_<task>` | task logs (`build.xsh bitbake-getvar -r <recipe> WORKDIR`) |
 
+When a build fails, follow [yocto-check-logs.md](yocto-check-logs.md) to find
+the latest log and the root cause before proposing a fix.
+
 Search the layers, the manifests and their git history with the `local-search`
 MCP tools rather than grepping `/workdir`. Use the `toradexdev` MCP tools for
 Toradex and Torizon product questions.

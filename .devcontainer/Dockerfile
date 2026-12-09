@@ -99,7 +99,7 @@ RUN install -d -m 755 /usr/share/kochlos
 COPY --chmod=644 .devcontainer/kochlos-mcp.json /usr/share/kochlos/mcp.json
 # system skills of kochlos, for every user (<name>/SKILL.md in this folder)
 # (no COPY --chmod: it would give the folders the files' mode; fix modes after)
-COPY .devcontainer/kochlos-skills/torizon-yocto/SKILL.md /usr/share/kochlos/skills/torizon-yocto/SKILL.md
+COPY .devcontainer/kochlos-skills/torizon-yocto/ /usr/share/kochlos/skills/torizon-yocto/
 RUN chmod -R u=rwX,go=rX /usr/share/kochlos/skills
 
 # the wrynose crops image no longer ships a "usersetup" user, so create it here
