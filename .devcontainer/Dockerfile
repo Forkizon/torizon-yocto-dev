@@ -74,11 +74,11 @@ RUN pipx install xonsh && \
 # install kochlos (AI shell harness) and use xonsh as the shell it drives
 # https://github.com/gaiaBuildSystem/kochlos-release
 # TARGETARCH (amd64, arm64, riscv64) matches the release asset names
+# ADD (not RUN curl): BuildKit checks the URL on every build, so a new release
+# invalidates the cache; a RUN line that never changes would stay cached forever
 ARG TARGETARCH
-RUN curl -fsSL -o /usr/local/bin/kochlos \
-        https://github.com/gaiaBuildSystem/kochlos-release/releases/latest/download/kochlos.${TARGETARCH:-amd64} && \
-    chmod 755 /usr/local/bin/kochlos && \
-    /usr/local/bin/kochlos --version && \
+ADD --chmod=755 https://github.com/gaiaBuildSystem/kochlos-release/releases/latest/download/kochlos.${TARGETARCH:-amd64} /usr/local/bin/kochlos
+RUN /usr/local/bin/kochlos --version && \
     echo /usr/local/bin/kochlos >> /etc/shells
 
 ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
@@ -87,10 +87,8 @@ ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
 # https://github.com/gaiaBuildSystem/local-search-mcp
 # plus the wrapper that indexes the repo sync projects of /workdir and the git
 # repos of /torizon
-RUN curl -fsSL -o /usr/local/bin/local-search-mcp \
-        https://github.com/gaiaBuildSystem/local-search-mcp/releases/latest/download/local-search-mcp-linux-${TARGETARCH:-amd64} && \
-    chmod 755 /usr/local/bin/local-search-mcp && \
-    /usr/local/bin/local-search-mcp -version
+ADD --chmod=755 https://github.com/gaiaBuildSystem/local-search-mcp/releases/latest/download/local-search-mcp-linux-${TARGETARCH:-amd64} /usr/local/bin/local-search-mcp
+RUN /usr/local/bin/local-search-mcp -version
 COPY --chmod=755 .devcontainer/local-search-mcp-repo /usr/local/bin/local-search-mcp-repo
 # register it as a system MCP server of kochlos, for every user
 # (create the folder first: COPY --chmod would give it the file's 644 mode,
