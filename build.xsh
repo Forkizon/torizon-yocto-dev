@@ -29,10 +29,13 @@ _list = len(sys.argv) == 2 and sys.argv[1] == "--list"
 if not os.path.exists(TARGET_FILE):
     print(f"No target initialized in {WORKDIR}. Run ./init.xsh first.")
     if _list:
-        print("\nTargets (./init.xsh <target>):")
+        print("\nTargets (./init.xsh <target>)")
+        _w = max(len(k) for k in TARGETS)
         for _k, _v in TARGETS.items():
-            print(f"  {_k:8} {_v['description']}")
-            print(f"           DISTRO {_v['distro']}, machines: {', '.join(_v['machines']) or '(none listed)'}")
+            print(f"\n    {_k:{_w}}  {_v['description']}")
+            print(f"    {'':{_w}}  DISTRO {_v['distro']}")
+            for _m in _v["machines"] or ["(no machines listed)"]:
+                print(f"    {'':{_w}}    {_m}")
     sys.exit(1)
 
 with open(TARGET_FILE) as f:
@@ -44,17 +47,54 @@ if _name not in TARGETS:
 
 _target = TARGETS[_name]
 
+def _table(header, rows, indent="    "):
+    # print rows as left-aligned columns under a header line
+    _w = [max([1] + [len(str(r[i])) for r in [header] + rows]) for i in range(len(header))]
+    _fmt = lambda r: indent + "  ".join(str(c).ljust(_w[i]) for i, c in enumerate(r)).rstrip()
+    print(_fmt(header))
+    print(_fmt(["-" * w if h else "" for h, w in zip(header, _w)]))
+    for _r in rows:
+        print(_fmt(_r))
+
+def _conf(path):
+    # non-comment, non-blank lines of a scripts/lib/*.conf, split on whitespace
+    with open(path) as f:
+        return [l.split() for l in f if l.strip() and not l.lstrip().startswith("#")]
+
 if _list:
-    print(f"Target '{_name}': {_target['description']}")
-    print(f"  DISTRO {_target['distro']}, machines in targets.json: {', '.join(_target['machines']) or '(none listed)'}")
-    # the synced meta-torizon-bsp knows every machine and distro: its
-    # setup-environment -h prints them (from scripts/lib/{machines,distros}.conf)
-    if os.path.exists(f"{WORKDIR}/layers/meta-torizon-bsp/scripts/lib/machines.conf"):
-        print("\nAll machines and distros of this checkout (setup-environment -h):")
-        subprocess.run(
-            ["/bin/bash", "-c", f"cd {WORKDIR} && . ./setup-environment -h 2>&1 | sed -n '/^Distros/,$p'"],
-            env=os.environ
-        )
+    print(f"Target   {_name}")
+    print(f"Source   {_target['description']}")
+    print(f"DISTRO   {_target['distro']}")
+
+    # the synced meta-torizon-bsp knows every machine and distro
+    # (scripts/lib/{machines,distros}.conf, what setup-environment -h prints)
+    _lib = f"{WORKDIR}/layers/meta-torizon-bsp/scripts/lib"
+    _known = set()
+    if os.path.exists(f"{_lib}/machines.conf"):
+        _mark = lambda m: "*" if m in _target["machines"] else ""
+        _machines = _conf(f"{_lib}/machines.conf")
+        _known = {m[0] for m in _machines}
+
+        print("\nDistros")
+        _table(["DISTRO", "DESCRIPTION"],
+               [[d[0], " ".join(d[1:]).strip("()")] for d in _conf(f"{_lib}/distros.conf")])
+
+        print("\nToradex machines")
+        _table(["", "MACHINE", "BSP LAYER"],
+               [[_mark(m[0]), m[0], m[2]] for m in _machines if m[1] == "toradex"])
+
+        print("\nCommon Torizon machines")
+        _table(["", "MACHINE", "VENDOR", "BSP LAYER", "DISTRO"],
+               [[_mark(m[0]), m[0], m[1], m[2], m[3].lstrip("=?") if m[3] != "-" else ""]
+                for m in _machines if m[1] != "toradex"])
+
+        print(f"\n    * in targets.json for '{_name}' (offered by the build menu)")
+
+    _extra = [m for m in _target["machines"] if m not in _known]
+    if _extra:
+        print(f"\nMachines in targets.json{' not in machines.conf' if _known else ''}")
+        for _m in _extra:
+            print(f"    {_m}")
     sys.exit(0)
 
 # select the machine to build for
