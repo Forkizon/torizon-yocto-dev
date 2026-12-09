@@ -32,6 +32,7 @@ CONTAINER_SHELL="${CONTAINER_SHELL:-/usr/local/bin/xonsh}"
 MACHINE="${MACHINE:-raspberrypi4-64}"
 DISTRO="${DISTRO:-torizon}"
 IMAGE="${IMAGE:-torizon-core-common-docker-dev}"
+TORIZON_TARGET="${TORIZON_TARGET:-tdx-wry}"
 
 REBUILD=0
 STOP=0
@@ -100,6 +101,7 @@ if ! container_running; then
             -e MACHINE="${MACHINE}" \
             -e DISTRO="${DISTRO}" \
             -e IMAGE="${IMAGE}" \
+            -e TORIZON_TARGET="${TORIZON_TARGET}" \
             -v "${WORKSPACE}:${CONTAINER_WORKDIR}" \
             -v "${PARENT}/workdir:/workdir" \
             -v "${PARENT}:/torizon" \
@@ -112,6 +114,10 @@ if ! container_running; then
         # onCreateCommand
         docker exec -u "${CONTAINER_USER}" "${CONTAINER_NAME}" bash -c \
             '[ -d /torizon/manifest/.git ] || git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git /torizon/manifest'
+
+        # postCreateCommand: first sync of the default target
+        docker exec -it -u "${CONTAINER_USER}" "${CONTAINER_NAME}" bash -c \
+            '[ -d /workdir/.repo ] || /torizon/torizon-yocto-dev/init.xsh "$TORIZON_TARGET"'
     fi
 fi
 

@@ -47,7 +47,8 @@
         "ACCEPT_FSL_EULA": "1",
         "MACHINE": "raspberrypi4-64",
         "DISTRO": "torizon",
-        "IMAGE": "torizon-core-common-docker-dev"
+        "IMAGE": "torizon-core-common-docker-dev",
+        "TORIZON_TARGET": "tdx-wry"
     },
     "otherPortsAttributes": {
         "onAutoForward": "ignore"
@@ -59,6 +60,7 @@
     "remoteUser": "usersetup",
     "initializeCommand": "mkdir -p ${localWorkspaceFolder}/../workdir",
     "onCreateCommand": "[ -d /torizon/manifest/.git ] || git clone -b wrynose-8.x.y https://github.com/Forkizon/manifest.git /torizon/manifest",
+    "postCreateCommand": "[ -d /workdir/.repo ] || /torizon/torizon-yocto-dev/init.xsh \"$TORIZON_TARGET\"",
     "mounts": [
         "source=${localWorkspaceFolder}/../workdir,target=/workdir,type=bind",
         "source=${localWorkspaceFolder}/..,target=/torizon,type=bind",

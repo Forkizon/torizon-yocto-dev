@@ -1,4 +1,27 @@
 {
+    "tdx-wry": {
+        "description": "Toradex (torizon/tdx/integration.xml, wrynose)",
+        "url": "https://github.com/Forkizon/manifest.git",
+        "branch": "wrynose-8.x.y",
+        "manifest": "torizon/tdx/integration.xml",
+        "clean_layers": false,
+        "distro": "torizon",
+        "machines": [
+            "verdin-imx8mm",
+            "verdin-imx8mp",
+            "verdin-imx95",
+            "verdin-am62",
+            "verdin-am62p",
+            "aquila-imx95",
+            "aquila-am69",
+            "apalis-imx8",
+            "colibri-imx8x",
+            "toradex-smarc-imx8mp",
+            "toradex-smarc-imx95",
+            "lino-imx93",
+            "toradex-osm-imx93"
+        ]
+    },
     "tdx": {
         "description": "Toradex (torizon/default.xml, scarthgap)",
         "url": "https://github.com/Forkizon/toradex-manifest.git",

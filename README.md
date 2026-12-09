@@ -80,10 +80,12 @@ Defined in [.devcontainer/Dockerfile](.devcontainer/Dockerfile) and
    see the manifest as well.
 2. **Initialize** a Yocto workspace in `/workdir` with `init.xsh`. It runs
    `repo init` + `repo sync` for the target you pick (or pass it as an
-   argument):
+   argument). The first time the container is created it already syncs
+   `$TORIZON_TARGET` (default `tdx-wry`), unless `/workdir/.repo` exists:
 
    | Target    | Manifest |
    |-----------|---|
+   | `tdx-wry` | Toradex (`torizon/tdx/integration.xml`, wrynose), the default |
    | `tdx`     | Toradex (`torizon/default.xml`, scarthgap) |
    | `tdx-nxt` | Toradex next (`torizon/integration.xml`, walnascar) |
    | `ti`      | TI (`common-torizon/ti/integration.xml`) |
@@ -103,7 +105,12 @@ Defined in [.devcontainer/Dockerfile](.devcontainer/Dockerfile) and
    ```sh
    ./build.xsh                                  # bitbake torizon-docker
    ./build.xsh bitbake -c menuconfig virtual/kernel
+   ./build.xsh --list                           # machines and distros, no prompt
    ```
+
+   `--list` needs a target synced by `init.xsh` (without one it lists the
+   targets). It prints the synced target and every machine and distro the
+   checkout's `setup-environment -h` knows.
 
    Targets, their manifests, `DISTRO` and machine lists are all defined in
    [targets.json](targets.json). To add a vendor/BSP, add an entry there.

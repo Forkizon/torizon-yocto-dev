@@ -22,9 +22,17 @@ TARGET_FILE = f"{WORKDIR}/.torizon-target"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "targets.json")) as f:
     TARGETS = json.load(f)
 
+# usage: ./build.xsh --list   (the machines and distros of the synced target)
+_list = len(sys.argv) == 2 and sys.argv[1] == "--list"
+
 # the target is the one last synced by init.xsh
 if not os.path.exists(TARGET_FILE):
     print(f"No target initialized in {WORKDIR}. Run ./init.xsh first.")
+    if _list:
+        print("\nTargets (./init.xsh <target>):")
+        for _k, _v in TARGETS.items():
+            print(f"  {_k:8} {_v['description']}")
+            print(f"           DISTRO {_v['distro']}, machines: {', '.join(_v['machines']) or '(none listed)'}")
     sys.exit(1)
 
 with open(TARGET_FILE) as f:
@@ -35,6 +43,19 @@ if _name not in TARGETS:
     sys.exit(1)
 
 _target = TARGETS[_name]
+
+if _list:
+    print(f"Target '{_name}': {_target['description']}")
+    print(f"  DISTRO {_target['distro']}, machines in targets.json: {', '.join(_target['machines']) or '(none listed)'}")
+    # the synced meta-torizon-bsp knows every machine and distro: its
+    # setup-environment -h prints them (from scripts/lib/{machines,distros}.conf)
+    if os.path.exists(f"{WORKDIR}/layers/meta-torizon-bsp/scripts/lib/machines.conf"):
+        print("\nAll machines and distros of this checkout (setup-environment -h):")
+        subprocess.run(
+            ["/bin/bash", "-c", f"cd {WORKDIR} && . ./setup-environment -h 2>&1 | sed -n '/^Distros/,$p'"],
+            env=os.environ
+        )
+    sys.exit(0)
 
 # select the machine to build for
 _other = "other (type it)"

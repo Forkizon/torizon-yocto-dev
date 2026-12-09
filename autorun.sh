@@ -102,5 +102,7 @@ docker run -it --name "$CONTAINER_NAME" \
     -e MACHINE=raspberrypi4-64 \
     -e DISTRO=torizon \
     -e IMAGE=torizon-core-common-docker-dev \
+    -e TORIZON_TARGET="${TORIZON_TARGET:-tdx-wry}" \
     -w "$CONTAINER_WORKDIR" \
-    torizon-yocto-dev "$CONTAINER_SHELL" --login
+    torizon-yocto-dev /bin/bash -c \
+    '[ -d /workdir/.repo ] || /torizon/torizon-yocto-dev/init.xsh "$TORIZON_TARGET"; exec '"$CONTAINER_SHELL"' --login'
