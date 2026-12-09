@@ -86,7 +86,7 @@ if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
 fi
 
 echo "Starting container '$CONTAINER_NAME' interactively..."
-# Bypass the crops image entrypoint (like devcontainer.sh / VS Code overrideCommand):
+# Bypass the crops image entrypoint (like VS Code overrideCommand):
 # it runs `setpriv --init-groups`, which needs root, but the image runs as
 # usersetup (already matching the host UID/GID). --init handles PID 1 duties.
 docker run -it --name "$CONTAINER_NAME" \
