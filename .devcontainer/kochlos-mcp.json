@@ -1,7 +1,13 @@
 {
     "mcpServers": {
+        "toradexdev": {
+            "type": "http",
+            "url": "https://mcp.toradex.com/mcp",
+            "description": "always use it when the subject is about toradex, also some build details relative to Toradex and Torizon product can be found here"
+        },
         "local-search": {
             "command": "/usr/local/bin/local-search-mcp-repo",
+            "description": "to find facts about implementation and configuration details from Yocto/open embedded",
             "args": []
         }
     }

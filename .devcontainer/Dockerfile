@@ -124,4 +124,9 @@ RUN git config --global user.email "build@gaia" && \
     git config --global user.name "Torizon" && \
     git config --global color.ui true
 
+# kochlos settings (~/.config/kochlos/config, read as the user, mode 0600)
+# create the folders as the user first: COPY would create them owned by root
+RUN install -d -m 700 /home/usersetup/.config/kochlos
+COPY --chown=usersetup:usersetup --chmod=600 .devcontainer/custom-config /home/usersetup/.config/kochlos/config
+
 CMD ["/usr/local/bin/kochlos", "--login"]
