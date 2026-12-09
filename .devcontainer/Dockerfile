@@ -82,6 +82,8 @@ RUN /usr/local/bin/kochlos --version && \
     echo /usr/local/bin/kochlos >> /etc/shells
 
 ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
+# run the commands the AI proposes without asking (toggle in the shell with :auto on|off)
+ENV KOCHLOS_AUTO_RUN=1
 
 # install local-search-mcp (read-only code search MCP server over the local repos)
 # https://github.com/gaiaBuildSystem/local-search-mcp
