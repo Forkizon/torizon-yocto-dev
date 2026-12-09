@@ -29,18 +29,30 @@ downloads and sstate stay): ask the user first.
 ## build.xsh: run anything in the build environment
 
 ```
-/torizon/torizon-yocto-dev/build.xsh                      # bitbake torizon-docker
-/torizon/torizon-yocto-dev/build.xsh <command...>         # any command instead
+/torizon/torizon-yocto-dev/build.xsh -m <MACHINE>                  # bitbake torizon-docker
+/torizon/torizon-yocto-dev/build.xsh -m <MACHINE> <command...>     # any command instead
+/torizon/torizon-yocto-dev/build.xsh -m <MACHINE> -d <DISTRO> ...  # another DISTRO
 ```
 
-It uses the target last synced by `init.xsh`, asks the user for the `MACHINE`
-(from the target's list in `targets.json`, or typed), sets `MACHINE` and
+`-m <MACHINE>` and `-d <DISTRO>` come first; everything after them is the
+command. A machine or distro is never a bare argument (`build.xsh verdin-imx8mp`
+is refused). Without `-m` it
+prompts the user for the `MACHINE`. If the user's machine is ambiguous
+(e.g. "verdin imx8" = `verdin-imx8mm` or `verdin-imx8mp`), ask them first.
+
+`DISTRO` defaults to the target's `distro` in `targets.json`; `-d` overrides it
+(e.g. `torizon-upstream` for i.MX6/7 Toradex machines,
+`common-torizon-xenomai3/4` for `intel-corei7-64`). Machines with a
+`=<distro>` DISTRO_POLICY in `machines.conf` get that distro regardless.
+Don't pass `-d` unless the user asks for a distro.
+
+It uses the target last synced by `init.xsh`, sets `MACHINE` and
 `DISTRO`, sources `setup-environment` into `/workdir/build-<MACHINE>` and runs
-the command there. Every BitBake command goes through it:
+the command there. Every BitBake command goes through it (`-m <MACHINE>` omitted below):
 
 | To | Run |
 |---|---|
-| build the default image | `build.xsh` |
+| build the default image | `build.xsh -m <MACHINE>` |
 | build another image | `build.xsh bitbake torizon-minimal` |
 | build one recipe | `build.xsh bitbake <recipe>` |
 | rerun one task | `build.xsh bitbake -c <task> -f <recipe>` |
@@ -68,8 +80,8 @@ Images (`meta-torizon/recipes-images/images`): `torizon-docker`,
   `/workdir/layers/meta-torizon-bsp/scripts/lib/machines.conf` (MACHINE, vendor,
   BSP layer, DISTRO policy) and `.../scripts/lib/distros.conf`.
 
-A machine not in the target's `targets.json` list is typed at the `build.xsh`
-prompt ("other (type it)").
+`-m` accepts any machine, also one not in the target's `targets.json` list
+(interactively: "other (type it)" at the prompt).
 
 ## Pipes
 
@@ -85,7 +97,7 @@ If `build.xsh` says no target is initialized, run `init.xsh` first.
 | `/torizon/manifest` | the repo manifests (git checkout) |
 | `/workdir/layers` | the synced meta-layers |
 | `/workdir/build-<MACHINE>` | the build dir: `conf/local.conf`, `conf/bblayers.conf`, `tmp/` |
-| `/workdir/build-<MACHINE>/tmp/deploy/images/<MACHINE>/` | built images |
+| `/workdir/build-<MACHINE>/deploy/images/<MACHINE>/` | built images (not under `tmp/`; NXP `imx` vendor machines use `${BSPDIR}/deploy`; check with `build.xsh -m <MACHINE> bitbake-getvar --value DEPLOY_DIR_IMAGE`) |
 | `<WORKDIR of a recipe>/temp/log.do_<task>` | task logs (`build.xsh bitbake-getvar -r <recipe> WORKDIR`) |
 
 Search the layers, the manifests and their git history with the `local-search`

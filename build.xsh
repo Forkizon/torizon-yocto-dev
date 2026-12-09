@@ -22,8 +22,28 @@ TARGET_FILE = f"{WORKDIR}/.torizon-target"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "targets.json")) as f:
     TARGETS = json.load(f)
 
-# usage: ./build.xsh --list   (the machines and distros of the synced target)
-_list = len(sys.argv) == 2 and sys.argv[1] == "--list"
+# usage: ./build.xsh [-m <MACHINE>] [-d <DISTRO>] [command...]
+#        ./build.xsh --list   (the machines and distros of the synced target)
+_args = sys.argv[1:]
+# -m/--machine skips the machine prompt, -d/--distro overrides the target's
+# DISTRO; both only before the command
+_opts = {"machine": None, "distro": None}
+_flags = {"-m": "machine", "--machine": "machine", "-d": "distro", "--distro": "distro"}
+while _args and _args[0].split("=", 1)[0] in _flags:
+    _flag, _, _val = _args[0].partition("=")
+    if _val or "=" in _args[0]:
+        _args = _args[1:]
+    elif len(_args) > 1:
+        _val, _args = _args[1], _args[2:]
+    else:
+        _args = []
+    if not _val:
+        print(f"{_flag} needs a {_flags[_flag].upper()}")
+        sys.exit(1)
+    _opts[_flags[_flag]] = _val
+_machine, _distro = _opts["machine"], _opts["distro"]
+
+_list = _args == ["--list"]
 
 # the target is the one last synced by init.xsh
 if not os.path.exists(TARGET_FILE):
@@ -97,11 +117,24 @@ if _list:
             print(f"    {_m}")
     sys.exit(0)
 
+# a machine or distro as the first argument would run as a command: refuse it
+if _args:
+    _lib = f"{WORKDIR}/layers/meta-torizon-bsp/scripts/lib"
+    _known = {m: "-m" for m in _target["machines"]}
+    if os.path.exists(f"{_lib}/machines.conf"):
+        _known |= {m[0]: "-m" for m in _conf(f"{_lib}/machines.conf")}
+    if os.path.exists(f"{_lib}/distros.conf"):
+        _known |= {d[0]: "-d" for d in _conf(f"{_lib}/distros.conf")}
+    if _args[0] in _known:
+        _f = _known[_args[0]]
+        print(f"'{_args[0]}' is a {'MACHINE' if _f == '-m' else 'DISTRO'}, but the arguments are the command to run.")
+        print(f"Use: {sys.argv[0]} {_f} {_args[0]} [command...]")
+        sys.exit(1)
+
 # select the machine to build for
 _other = "other (type it)"
-_machine = None
 
-if _target["machines"]:
+if _machine is None and _target["machines"]:
     _machine = questionary.select(
         f"Select the machine to build for ({_name}):",
         choices=_target["machines"] + [_other]
@@ -115,13 +148,14 @@ if _machine is None or _machine == _other:
         sys.exit(1)
 
 os.environ["MACHINE"] = _machine
-os.environ["DISTRO"] = _target["distro"]
+# a machine with DISTRO_POLICY "=<distro>" in machines.conf gets that one anyway
+os.environ["DISTRO"] = _distro or _target["distro"]
 
-# usage: ./build.xsh [command...]   (default: bitbake torizon-docker)
+# the command (default: bitbake torizon-docker)
 _default_cmd = "bitbake torizon-docker"
 
-if len(sys.argv) > 1:
-    _default_cmd = " ".join(sys.argv[1:])
+if _args:
+    _default_cmd = " ".join(_args)
 
 _cmds = [
     f"cd {WORKDIR}",

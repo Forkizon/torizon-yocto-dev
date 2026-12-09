@@ -100,11 +100,16 @@ Defined in [.devcontainer/Dockerfile](.devcontainer/Dockerfile) and
 3. **Build** with `build.xsh`. It uses the target last initialized, asks you
    to choose a `MACHINE` from that target's list (or type one), sources
    `setup-environment` into `/workdir/build-<machine>`, and runs
-   `bitbake torizon-docker` by default. Any arguments replace that command:
+   `bitbake torizon-docker` by default. Any arguments replace that command;
+   `-m <machine>` sets the `MACHINE` without the prompt, and `-d <distro>`
+   overrides the target's `DISTRO`:
 
    ```sh
    ./build.xsh                                  # bitbake torizon-docker
    ./build.xsh bitbake -c menuconfig virtual/kernel
+   ./build.xsh -m verdin-imx8mp                 # no prompt
+   ./build.xsh -m verdin-imx8mp bitbake torizon-minimal
+   ./build.xsh -m intel-corei7-64 -d common-torizon-xenomai4
    ./build.xsh --list                           # machines and distros, no prompt
    ```
 
