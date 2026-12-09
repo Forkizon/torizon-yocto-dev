@@ -51,8 +51,10 @@ Defined in [.devcontainer/Dockerfile](.devcontainer/Dockerfile) and
 - Base image: `torizon/crops:wrynose-8.x.y` (Yocto host deps + `repo`).
 - Extra tools: Docker CE + compose plugin, `gdb-multiarch`, the aarch64 cross
   GCC, `bmap-tools`, `universal-ctags`, `sshpass`, Python tooling, and others.
-- `xonsh` as the default shell, with `questionary`, `torizon-templates-utils`,
-  and other plugins.
+- `kochlos` as the login shell, driving `bash`. `xonsh` (with `questionary`,
+  `torizon-templates-utils` and other plugins) is installed as the interpreter
+  of `init.xsh`/`build.xsh`, which run as `./init.xsh`/`./build.xsh` from
+  bash through their shebang.
 - A `usersetup` user whose UID/GID and docker GID can be set through the
   `USER_UID`, `USER_GID` and `DOCKER_GID` build args. Set them to match the
   host user that owns the workspace and the group of `/var/run/docker.sock`.
@@ -149,8 +151,8 @@ survive:
 docker rm torizon-dev
 ```
 
-- The shell inside the container for `usersetup` is `xonsh`, so `init.xsh`/
-  `build.xsh` run interactively without any extra setup.
+- The shell inside the container for `usersetup` is `kochlos` driving `bash`;
+  `./init.xsh`/`./build.xsh` run through their `xonsh` shebang.
 - `--privileged` and host networking mean this is still a **development**
   environment, not something to run in production or CI.
 

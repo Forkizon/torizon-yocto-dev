@@ -71,7 +71,7 @@ RUN pipx install xonsh && \
     # register it as a valid login shell
     echo /usr/local/bin/xonsh >> /etc/shells
 
-# install kochlos (AI shell harness) and use xonsh as the shell it drives
+# install kochlos (AI shell harness) and use bash as the shell it drives
 # https://github.com/gaiaBuildSystem/kochlos-release
 # TARGETARCH (amd64, arm64, riscv64) matches the release asset names
 # ADD (not RUN curl): BuildKit checks the URL on every build, so a new release
@@ -81,7 +81,7 @@ ADD --chmod=755 https://github.com/gaiaBuildSystem/kochlos-release/releases/late
 RUN /usr/local/bin/kochlos --version && \
     echo /usr/local/bin/kochlos >> /etc/shells
 
-ENV KOCHLOS_SHELL=/usr/local/bin/xonsh
+ENV KOCHLOS_SHELL=/bin/bash
 # run the commands the AI proposes without asking (toggle in the shell with :auto on|off)
 ENV KOCHLOS_AUTO_RUN=1
 

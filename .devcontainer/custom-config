@@ -1,5 +1,5 @@
 # kochlos settings, written by :config. Environment variables override these.
 KOCHLOS_EFFORT=low
 KOCHLOS_SUGGEST=1
-KOCHLOS_SHELL=/usr/local/bin/xonsh
+KOCHLOS_SHELL=/bin/bash
 KOCHLOS_TORIZON_CREDENTIALS_PATH=/torizon/torizon-yocto-dev/credentials.zip
