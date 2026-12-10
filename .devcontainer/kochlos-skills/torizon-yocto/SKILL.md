@@ -8,6 +8,17 @@ description: Building and changing Torizon OS with Yocto/BitBake in this dev con
 Two scripts in `/torizon/torizon-yocto-dev` do the work. Always use them:
 never run `repo init`/`repo sync`, `setup-environment` or `bitbake` by hand.
 
+**Never let them prompt.** Without their arguments both scripts open an
+interactive menu that you cannot answer: `init.xsh` asks for the target and
+`build.xsh` asks for the `MACHINE` on every run. So:
+
+- always call `init.xsh <target>`, never bare `init.xsh`;
+- always pass `-m <MACHINE>` to `build.xsh` (except `build.xsh --list`, which
+  never prompts), including for queries like `bitbake-getvar` or
+  `bitbake-layers`;
+- if you don't know the target or the machine, ask the user in the chat (use
+  `build.xsh --list` to offer the choices), then run with it.
+
 ## init.xsh: sync a target
 
 ```
@@ -37,7 +48,7 @@ downloads and sstate stay): ask the user first.
 `-m <MACHINE>` and `-d <DISTRO>` come first; everything after them is the
 command. A machine or distro is never a bare argument (`build.xsh verdin-imx8mp`
 is refused). Without `-m` it
-prompts the user for the `MACHINE`. If the user's machine is ambiguous
+opens an interactive `MACHINE` menu: never run it without `-m`. If the user's machine is ambiguous
 (e.g. "verdin imx8" = `verdin-imx8mm` or `verdin-imx8mp`), ask them first.
 
 `DISTRO` defaults to the target's `distro` in `targets.json`; `-d` overrides it
@@ -48,21 +59,23 @@ Don't pass `-d` unless the user asks for a distro.
 
 It uses the target last synced by `init.xsh`, sets `MACHINE` and
 `DISTRO`, sources `setup-environment` into `/workdir/build-<MACHINE>` and runs
-the command there. Every BitBake command goes through it (`-m <MACHINE>` omitted below):
+the command there. Every BitBake command goes through it, and every one needs
+`-m <MACHINE>`, also when you pass a command: `build.xsh bitbake ...` without
+`-m` stops at the `MACHINE` menu before running anything.
 
 | To | Run |
 |---|---|
 | build the default image | `build.xsh -m <MACHINE>` |
-| build another image | `build.xsh bitbake torizon-minimal` |
-| build one recipe | `build.xsh bitbake <recipe>` |
-| rerun one task | `build.xsh bitbake -c <task> -f <recipe>` |
-| a variable | `build.xsh bitbake-getvar -r <recipe> <VAR>` |
-| where a variable was set | `build.xsh "bitbake -e <recipe> \| grep -B20 '^<VAR>='"` |
-| layers | `build.xsh bitbake-layers show-layers` |
-| who provides a recipe | `build.xsh bitbake-layers show-recipes <name>` |
-| bbappends of a recipe | `build.xsh bitbake-layers show-appends` |
-| kernel menuconfig | `build.xsh bitbake -c menuconfig virtual/kernel` |
-| devtool | `build.xsh devtool modify <recipe>` |
+| build another image | `build.xsh -m <MACHINE> bitbake torizon-minimal` |
+| build one recipe | `build.xsh -m <MACHINE> bitbake <recipe>` |
+| rerun one task | `build.xsh -m <MACHINE> bitbake -c <task> -f <recipe>` |
+| a variable | `build.xsh -m <MACHINE> bitbake-getvar -r <recipe> <VAR>` |
+| where a variable was set | `build.xsh -m <MACHINE> "bitbake -e <recipe> \| grep -B20 '^<VAR>='"` |
+| layers | `build.xsh -m <MACHINE> bitbake-layers show-layers` |
+| who provides a recipe | `build.xsh -m <MACHINE> bitbake-layers show-recipes <name>` |
+| bbappends of a recipe | `build.xsh -m <MACHINE> bitbake-layers show-appends` |
+| kernel menuconfig | `build.xsh -m <MACHINE> bitbake -c menuconfig virtual/kernel` |
+| devtool | `build.xsh -m <MACHINE> devtool modify <recipe>` |
 
 Images (`meta-torizon/recipes-images/images`): `torizon-docker`,
 `torizon-docker-dev`, `torizon-podman`, `torizon-podman-dev`, `torizon-minimal`,
@@ -86,7 +99,7 @@ Images (`meta-torizon/recipes-images/images`): `torizon-docker`,
 ## Pipes
 
 A pipe or `&&` must be inside one quoted argument, so it runs in the build
-environment: `build.xsh "bitbake-layers show-appends | grep -A5 <recipe>"`.
+environment: `build.xsh -m <MACHINE> "bitbake-layers show-appends | grep -A5 <recipe>"`.
 
 If `build.xsh` says no target is initialized, run `init.xsh` first.
 
@@ -98,7 +111,7 @@ If `build.xsh` says no target is initialized, run `init.xsh` first.
 | `/workdir/layers` | the synced meta-layers |
 | `/workdir/build-<MACHINE>` | the build dir: `conf/local.conf`, `conf/bblayers.conf`, `tmp/` |
 | `/workdir/build-<MACHINE>/deploy/images/<MACHINE>/` | built images (not under `tmp/`; NXP `imx` vendor machines use `${BSPDIR}/deploy`; check with `build.xsh -m <MACHINE> bitbake-getvar --value DEPLOY_DIR_IMAGE`) |
-| `<WORKDIR of a recipe>/temp/log.do_<task>` | task logs (`build.xsh bitbake-getvar -r <recipe> WORKDIR`) |
+| `<WORKDIR of a recipe>/temp/log.do_<task>` | task logs (`build.xsh -m <MACHINE> bitbake-getvar -r <recipe> WORKDIR`) |
 
 When a build fails, follow [yocto-check-logs.md](yocto-check-logs.md) to find
 the latest log and the root cause before proposing a fix.
